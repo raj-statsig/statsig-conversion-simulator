@@ -1,6 +1,6 @@
 // Simple Configuration File for Conversion Simulation
 // Modify these values to customize your event simulation
-
+// Default funnel for conversion simulation (edit as needed!)
 export const SIMULATION_CONFIG = {
   // Basic settings
   totalUsers: 1200,           // Number of users to simulate
@@ -20,7 +20,7 @@ export const SIMULATION_CONFIG = {
     },
     {
       name: "add_to_cart",
-      probability: 0.15,      // 15% of visitors add to cart
+      probability: 0.20,      // 20% of visitors add to cart
       properties: {
         product_category: "electronics",
         product_price: 99.99,
@@ -30,7 +30,7 @@ export const SIMULATION_CONFIG = {
     },
     {
       name: "purchase",
-      probability: 0.08,      // 8% of visitors make a purchase
+      probability: 0.12,      // 12% of visitors make a purchase (higher base rate)
       properties: {
         order_value: 149.99,
         payment_method: "credit_card",

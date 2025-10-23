@@ -125,7 +125,7 @@ class ConversionSimulationRunner {
 
       // Simulate user journey through the conversion funnel
       for (const eventConfig of this.config.events) {
-        const shouldTrigger = this.shouldTriggerEvent(eventConfig, user);
+        const shouldTrigger = this.shouldTriggerEvent(eventConfig, user, eventsTriggered);
         
         if (shouldTrigger) {
           eventsTriggered.push(eventConfig.name);
@@ -157,12 +157,15 @@ class ConversionSimulationRunner {
     }
   }
 
-  private shouldTriggerEvent(eventConfig: EventConfig, user: User): boolean {
+  private shouldTriggerEvent(eventConfig: EventConfig, user: User, previousEvents: string[]): boolean {
     // Base probability from config
     let probability = eventConfig.probability;
 
     // Apply user-specific modifiers based on user properties
     probability = this.applyUserModifiers(probability, eventConfig, user);
+
+    // Apply funnel-based modifiers - users who completed previous steps are more likely to continue
+    probability = this.applyFunnelModifiers(probability, eventConfig, previousEvents);
 
     // Add some randomness
     probability *= (0.9 + Math.random() * 0.2);
@@ -215,6 +218,27 @@ class ConversionSimulationRunner {
       if (electronicsPreference) {
         modifiedProbability *= 1.2; // Electronics enthusiasts more likely to add to cart
       }
+    }
+
+    return Math.min(1.0, Math.max(0.01, modifiedProbability));
+  }
+
+  private applyFunnelModifiers(baseProbability: number, eventConfig: EventConfig, previousEvents: string[]): number {
+    let modifiedProbability = baseProbability;
+
+    // Users who add to cart are much more likely to purchase
+    if (eventConfig.name === "purchase" && previousEvents.includes("add_to_cart")) {
+      modifiedProbability *= 3.0; // 3x higher chance if they added to cart
+    }
+
+    // Users who viewed the page are more likely to add to cart
+    if (eventConfig.name === "add_to_cart" && previousEvents.includes("initial_page_visit")) {
+      modifiedProbability *= 1.5; // 1.5x higher chance if they visited
+    }
+
+    // Users who viewed the page are more likely to purchase (even without adding to cart)
+    if (eventConfig.name === "purchase" && previousEvents.includes("initial_page_visit")) {
+      modifiedProbability *= 1.2; // Slight boost for page visitors
     }
 
     return Math.min(1.0, Math.max(0.01, modifiedProbability));
